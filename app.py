@@ -27,16 +27,28 @@ st.markdown("""
 # Load data
 @st.cache_data
 def load_data():
-    # Check if the results file exists
-    if not os.path.exists('rfm_cltv_results.xlsx'):
-        st.error("Please run the analysis first to generate the results file.")
+    # Define possible file paths
+    file_paths = [
+        'rfm_cltv_results.xlsx',  # Local development
+        'data/rfm_cltv_results.xlsx',  # Streamlit Cloud
+        '/mount/src/mod-2/app/rfm_cltv_results.xlsx'  # Alternative Streamlit Cloud path
+    ]
+    
+    data_file = None
+    for path in file_paths:
+        if os.path.exists(path):
+            data_file = path
+            break
+    
+    if not data_file:
+        st.error("Data file not found. Please ensure the data file is in the correct location.")
         return None
     
     try:
         # Load data from Excel
-        rfm_data = pd.read_excel('rfm_cltv_results.xlsx', sheet_name='RFM_CLTV_Data')
-        segment_summary = pd.read_excel('rfm_cltv_results.xlsx', sheet_name='Segment_Summary')
-        top_customers = pd.read_excel('rfm_cltv_results.xlsx', sheet_name='Top_Customers')
+        rfm_data = pd.read_excel(data_file, sheet_name='RFM_CLTV_Data')
+        segment_summary = pd.read_excel(data_file, sheet_name='Segment_Summary')
+        top_customers = pd.read_excel(data_file, sheet_name='Top_Customers')
         
         return {
             'rfm_data': rfm_data,
